@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Class - Voice Translation System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="test.css">
+    <style>
+        .subject-selection {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 2px;
+            border: 1px solid #d4e8f7;
+        }
+        .subject-dropdown {
+            padding: 8px;
+            border-radius: 4px;
+            border-bottom: 4px solid #232323;
+  border-left: 4px solid #232323;
+  border-right: 2px solid #232323;
+  border-top: 2px solid #232323;
+            margin-left: 10px;
+        }
+        .logo-container {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.logo-container img {
+    max-width: 210px; 
+    height: auto;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo-container">
+    <img src="image.png" alt="PolyClass Logo">
+</div>
+        <h1 style="text-align: center;">-------Welcome to <span class="brand"><u>PolyClass</u></span>-------</h1>
+        <p style="text-align: center; color: #0a0909; font-size: 18px;">Breaking language barriers, one lesson at a time. With PolyClass, lessons flow effortlessly across languages, connecting teachers and students from around the world in a truly universal classroom.</p>
+        
+        <div class="user-selection">
+            <h2>Are you here to teach or learn?</h2>
+            <div class="role-buttons-container">
+                <button class="role-button teacher-btn" onclick="showTeacher()">I'm a Teacher</button>
+                <button class="role-button student-btn" onclick="showStudent()">I'm a Student</button>
+            </div>
+        </div>
+        
+        <div id="teacherInterface" class="user-type teacher-section">
+
+    <div id="teacherLoginSection">
+        <h2 style="text-align: center;"><u>Teacher Authentication</u></h2>
+        <p style="text-align: center;">Please enter the password to access the dashboard.</p>
+        <div style="width: 50%; margin: 20px auto; text-align: center;">
+            <label for="teacherPassword" style="font-weight: bold;">Password:</label>
+            <input type="password" id="teacherPassword" placeholder="Enter password" style="width: 100%; padding: 8px; border-radius: 4px; border-bottom: 4px solid #232323;
+  border-left: 4px solid #232323;
+  border-right: 2px solid #232323;
+  border-top: 2px solid #232323; margin-top: 5px;">
+            <button onclick="loginTeacher()" style="margin-top: 15px;">Access Dashboard</button>
+            <div id="loginStatus" style="margin-top: 10px; color: red;"></div>
+        </div>
+    </div>
+
+    <div id="teacherDashboard" style="display: none;">
+        <h2 style="text-align: center;"><u>Welcome to the Teacher's Dashboard</u></h2>
+        
+        <div class="subject-selection">
+            <label for="teacherSubjectSelect"><strong>Choose Subject:</strong></label>
+            <select id="teacherSubjectSelect" class="subject-dropdown">
+                <option value="english">English (Mrs.Mary)</option>
+                <option value="math">Math (Mr.Raju)</option>
+                <option value="science">Science (Mr.Akerman)</option>
+            </select>
+        </div>
+        
+        <div class="teaching-container">
+            <p class="teaching-text">Teach in your own voice — we’ll deliver it in every student’s language!</p>
+            <div class="custom-select" id="teacherDropdown">
+                <div class="selected">🇬🇧 English</div>
+                <div class="options">
+                    <div class="option en" data-value="en">🇬🇧 English</div>
+                                <div class="option es" data-value="es">🇪🇸 Spanish</div>
+                                <div class="option fr" data-value="fr">🇫🇷 French</div>
+                                <div class="option de" data-value="de">🇩🇪 German</div>
+                                <div class="option it" data-value="it">🇮🇹 Italian</div>
+                                <div class="option nl" data-value="nl">🇳🇱 Dutch</div>
+                                <div class="option hi" data-value="hi">🇮🇳 Hindi</div>
+                </div>
+            </div>
+        </div>
+        <input type="hidden" id="teacherLanguageSelect" name="teacherLanguageSelect" value="en">
+        
+        <div class="lesson-title-container" style="margin-bottom: 20px;">
+            <label for="lessonTitle" style="font-weight: bold;">Lesson Title:</label>
+            <input type="text" id="lessonTitle" placeholder="e.g., Introduction to Photosynthesis" style="width: 25%; padding: 8px; border-radius: 2px; border-bottom: 3.5px solid #232323;
+border-left: 3.5px solid #232323;
+border-right: 2px solid #232323;
+border-top: 2px solid #232323; margin-top: 5px;">
+        </div>
+
+        <div class="recording-controls">
+            <h3>Capture Your Lesson</h3>
+            <button id="recordButton" class="record-button" onclick="toggleRecording()">Start Recording</button>
+            <button id="stopButton" onclick="stopRecording()" disabled>Stop Recording</button>
+            <button id="playButton" onclick="playRecording()" disabled>Play Recording</button>
+            <div id="recordingStatus" class="status-message info" style="display: none;"><p>🔴 Live — Your lesson is being recorded!</p></div>
+            <audio id="audioPlayback" class="audio-player" controls style="display: none;"></audio>
+            <div class="transcript-box">
+                <strong>Lesson Transcript:</strong>
+                <div id="transcriptDisplay">Your words will appear here in text...</div>
+            </div>
+            <button id="uploadButton" onclick="uploadLesson()" disabled style="background-color: #28a745;">Share Lesson to Students</button>
+        </div>
+        <div id="teacherStatus"></div>
+    </div>
+</div>
+        
+        <div id="studentInterface" class="user-type student-section">
+            <h2><u>Welcome to the Student's dashboard</u></h2>
+            <p>Hear every word, read every line — in the language you understand best.</p>
+
+            <div class="subject-selection">
+                <label for="studentSubjectSelect"><strong>1. Choose Subject:</strong></label>
+                <select id="studentSubjectSelect" class="subject-dropdown">
+                    <option value="english">English (Mrs.Mary)</option>
+                    <option value="math">Math (Mr.Raju)</option>
+                    <option value="science">Science (Mr.Akerman)</option>
+                </select>
+            </div>
+            
+            <div class="student-language-container">
+                <div class="student-row">
+                    <label for="studentLanguageSelect" class="student-label"><strong>Choose the language you understand and hit the refresh button</strong></label>
+                    <div class="student-actions">
+                        <div class="custom-select" id="studentDropdown">
+                            <div class="selected">🇺🇸 English</div>
+                            
+                            <div class="options">
+                                <div class="option en" data-value="en">🇺🇸 English</div>
+                                <div class="option es" data-value="es">🇪🇸 Spanish</div>
+                                <div class="option fr" data-value="fr">🇫🇷 French</div>
+                                <div class="option de" data-value="de">🇩🇪 German</div>
+                                <div class="option it" data-value="it">🇮🇹 Italian</div>
+                                <div class="option nl" data-value="nl">🇳🇱 Dutch</div>
+                                <div class="option hi" data-value="hi">🇮🇳 Hindi</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="studentLanguageSelect" name="studentLanguageSelect" value="en">
+                        <button onclick="refreshLessons()" class="refresh-btn">🔄 Refresh Lessons</button>
+                    </div>
+                </div>
+            </div>
+            <div id="studentLessons">
+                <div style="text-align: center; padding: 20px; color: #666;"><h3>Choose your subject and language, then refresh!</h3></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://oyws0kh5t6.execute-api.ap-south-1.amazonaws.com/prod/upload'; // IMPORTANT: Make sure this is your correct API Gateway URL
+        
+        const languageNames = { 'en': 'English', 'es': 'Spanish', 'fr': 'French', 'de': 'German', 'nl': 'Dutch', 'hi': 'Hindi' };
+        
+        function initCustomDropdown(dropdownId, hiddenInputId) {
+            const customSelect = document.getElementById(dropdownId);
+            if (!customSelect) return;
+            const selected = customSelect.querySelector(".selected");
+            const options = customSelect.querySelector(".options");
+            const hiddenInput = document.getElementById(hiddenInputId);
+
+            selected.addEventListener("click", () => {
+                options.style.display = options.style.display === "block" ? "none" : "block";
+            });
+
+            customSelect.querySelectorAll(".option").forEach(option => {
+                option.addEventListener("click", () => {
+                    selected.textContent = option.textContent;
+                    hiddenInput.value = option.dataset.value;
+                    options.style.display = "none";
+                });
+            });
+
+            document.addEventListener("click", e => {
+                if (!customSelect.contains(e.target)) {
+                    options.style.display = "none";
+                }
+            });
+        }
+        
+        initCustomDropdown("teacherDropdown", "teacherLanguageSelect");
+        initCustomDropdown("studentDropdown", "studentLanguageSelect");
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordedBlob;
+        let isRecording = false;
+        let savedTranscript = '';
+        
+        function showTeacher() {
+    document.querySelector('.user-selection').style.display = 'none';
+
+    document.getElementById('studentInterface').classList.remove('active');
+    document.getElementById('teacherInterface').classList.add('active');
+}
+
+
+function loginTeacher() {
+    const enteredPassword = document.getElementById('teacherPassword').value;
+    const loginStatus = document.getElementById('loginStatus');
+
+    if (enteredPassword === 'password') {
+        document.getElementById('teacherLoginSection').style.display = 'none';
+        document.getElementById('teacherDashboard').style.display = 'block';
+        loginStatus.innerHTML = ''; 
+    } else {
+        loginStatus.innerHTML = 'Incorrect password. Please try again.';
+        document.getElementById('teacherPassword').value = ''; 
+    }
+}
+        function showStudent() {
+            document.getElementById('teacherInterface').classList.remove('active');
+            document.getElementById('studentInterface').classList.add('active');
+            refreshLessons();
+        }
+        
+        async function toggleRecording() {
+            if (!isRecording) await startRecording();
+        }
+
+        async function startRecording() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                const recognition = startSpeechRecognition();
+                mediaRecorder.ondataavailable = (event) => audioChunks.push(event.data);
+                mediaRecorder.onstop = () => {
+                    recordedBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                    document.getElementById('audioPlayback').src = URL.createObjectURL(recordedBlob);
+                    document.getElementById('audioPlayback').style.display = 'block';
+                    document.getElementById('playButton').disabled = false;
+                    document.getElementById('uploadButton').disabled = false;
+                    if (recognition) recognition.stop();
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('recordButton').textContent = '🔴 Recording...';
+                document.getElementById('recordButton').classList.add('recording');
+                document.getElementById('stopButton').disabled = false;
+                document.getElementById('recordingStatus').style.display = 'block';
+            } catch (error) {
+                console.error('Error starting recording:', error);
+                alert('Error accessing microphone. Please check permissions.');
+            }
+        }
+        
+        function stopRecording() {
+            if (mediaRecorder && isRecording) {
+                mediaRecorder.stop();
+                mediaRecorder.stream.getTracks().forEach(track => track.stop());
+                isRecording = false;
+                savedTranscript = document.getElementById('transcriptDisplay').innerText;
+                document.getElementById('recordButton').textContent = 'Start Recording';
+                document.getElementById('recordButton').classList.remove('recording');
+                document.getElementById('stopButton').disabled = true;
+                document.getElementById('recordingStatus').style.display = 'none';
+            }
+        }
+        
+        function playRecording() {
+            document.getElementById('audioPlayback').play();
+        }
+
+            async function uploadLesson() {
+    if (!recordedBlob) {
+        return alert('Please record a lesson first!');
+    }
+
+    const title = document.getElementById('lessonTitle').value.trim();
+    if (!title) {
+        return alert('Please enter a lesson title before sharing.');
+    }
+
+    const transcript = savedTranscript;
+    if (!transcript || transcript.includes('Your words will appear here')) {
+        return alert('No transcript available. Please record a lesson first.');
+    }
+    
+    const slug = title.toLowerCase()
+        .replace(/\s+/g, '-')          
+        .replace(/[^\w-]+/g, '');      
+
+    const subject = document.getElementById('teacherSubjectSelect').value;
+    const teacherLanguage = document.getElementById('teacherLanguageSelect').value;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const fileName = `${slug}-${timestamp}.txt`; 
+
+    try {
+        document.getElementById('teacherStatus').innerHTML = '<div class="status-message info"><h3>Uploading lesson...</h3></div>';
+        
+        const fileContent = `Title: ${title}\n` +
+                          `Subject: ${subject}\n` +
+                          `Original Language: ${languageNames[teacherLanguage]}\n` +
+                          `Date: ${new Date().toLocaleString()}\n\n` +
+                          `Transcript: ${savedTranscript}`;
+        
+        const payload = {
+            subject: subject,
+            fileName: fileName,
+            fileContent: btoa(fileContent), 
+            teacherLanguage: teacherLanguage,
+            transcript: transcript
+        };
+        
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) throw new Error((await response.json()).error || 'Upload failed');
+        
+        document.getElementById('teacherStatus').innerHTML = '<div class="status-message success"><h3>✅ Lesson uploaded successfully!</h3></div>';
+        
+        // Reset fields
+        document.getElementById('lessonTitle').value = '';
+        document.getElementById('uploadButton').disabled = true;
+        document.getElementById('playButton').disabled = true;
+        document.getElementById('transcriptDisplay').innerHTML = 'Your words will appear here...';
+
+    } catch (error) {
+        console.error('Upload error:', error);
+        document.getElementById('teacherStatus').innerHTML = `<div class="status-message error"><h3>❌ Upload failed</h3><p>${error.message}</p></div>`;
+    }
+}
+        
+
+        async function refreshLessons() {
+    const selectedSubject = document.getElementById('studentSubjectSelect').value;
+    const selectedLanguage = document.getElementById('studentLanguageSelect').value;
+    const lessonsContainer = document.getElementById('studentLessons');
+    
+    try {
+        lessonsContainer.innerHTML = `<p>🔄 Loading ${selectedSubject} lessons in ${languageNames[selectedLanguage]}...</p>`;
+        
+        const payload = { action: 'get-or-create-lesson', subject: selectedSubject, targetLanguage: selectedLanguage };
+
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        
+        if (!response.ok) throw new Error((await response.json()).error || 'Failed to load lessons');
+
+        const result = JSON.parse((await response.json()).body);
+        
+        if (result.lessons && result.lessons.length > 0) {
+            lessonsContainer.innerHTML = `<h3>Available Lessons in ${languageNames[selectedLanguage]} (${result.lessons.length})</h3>`;
+            result.lessons.forEach(lesson => {
+                const lessonDiv = document.createElement('div');
+                lessonDiv.className = 'lesson-item';
+                
+                let keywordsHtml = '';
+                if (lesson.keyPhrases && lesson.keyPhrases.length > 0) {
+                    keywordsHtml = `
+                        <div class="keywords-section">
+                            <strong>Key Topics:</strong>
+                            <ul>
+                                ${lesson.keyPhrases.map(phrase => `<li>${phrase}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+                lessonDiv.innerHTML = `
+                    <h4>📖 ${lesson.lessonName}</h4>
+                    <p><strong>Date:</strong> ${lesson.date}</p>
+                    <p><strong>Text:</strong> ${lesson.translatedText}... (Download for full text)</p>
+                    <button onclick="downloadLesson('${lesson.textFile}')">📄 Download Text</button>
+                    <button onclick="playAudio('${lesson.audioFile}')">🔊 Play Audio</button>
+                    ${keywordsHtml} 
+                `;
+                lessonsContainer.appendChild(lessonDiv);
+            });
+        } else {
+            lessonsContainer.innerHTML = `<div style="text-align: center; padding: 20px;"><h3>📚 No lessons available in ${languageNames[selectedLanguage]} for this subject yet.</h3></div>`;
+        }
+    } catch (error) {
+        console.error('Refresh error:', error);
+        lessonsContainer.innerHTML = `<div class="status-message error"><h3>❌ Error loading lessons</h3><p>${error.message}</p></div>`;
+    }
+}
+        
+        function startSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return null;
+            
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            recognition.lang = document.getElementById('teacherLanguageSelect').value;
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            let finalTranscript = '';
+
+            recognition.onresult = (event) => {
+                let interimTranscript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    const transcript = event.results[i][0].transcript;
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + ' ';
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+                document.getElementById('transcriptDisplay').innerHTML = finalTranscript + `<span style="color: #666;">${interimTranscript}</span>`;
+            };
+            recognition.start();
+            return recognition;
+        }
+
+        async function downloadLesson(fileName) {
+            const selectedSubject = document.getElementById('studentSubjectSelect').value;
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get-file', subject: selectedSubject, fileName: fileName })
+                });
+                if (!response.ok) throw new Error('File not found');
+                const result = JSON.parse((await response.json()).body);
+                const blob = new Blob([result.content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                alert('Error downloading file: ' + error.message);
+            }
+        }
+
+        async function playAudio(fileName) {
+            const selectedSubject = document.getElementById('studentSubjectSelect').value;
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'get-audio-url', subject: selectedSubject, fileName: fileName })
+                });
+                if (!response.ok) throw new Error('Audio file not found');
+                const result = JSON.parse((await response.json()).body);
+                if (result.audioData) {
+                    new Audio('data:audio/mpeg;base64,' + result.audioData).play();
+                }
+            } catch (error) {
+                alert('Error playing audio: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
